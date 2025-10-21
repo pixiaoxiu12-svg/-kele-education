@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>可乐教育</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind主题 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF6B35', // 可乐橙红色
+                        secondary: '#4CAF50', // 绿色（正确答案）
+                        accent: '#2196F3', // 蓝色（趣味模式）
+                        danger: '#F44336', // 红色（错误答案）
+                        neutral: '#FFF8F0', // 浅橙色背景
+                        dark: '#333333',
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+            }
+            .progress-bar {
+                transition: width 0.5s ease;
+            }
+            .btn-effect {
+                transition: all 0.2s ease;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .btn-effect:active {
+                transform: scale(0.98);
+            }
+            .bounce-in {
+                animation: bounceIn 0.5s ease forwards;
+            }
+            @keyframes bounceIn {
+                0% { transform: scale(0.8); opacity: 0; }
+                70% { transform: scale(1.05); }
+                100% { transform: scale(1); opacity: 1; }
+            }
+            .pulse {
+                animation: pulse 1.5s infinite;
+            }
+            @keyframes pulse {
+                0% { opacity: 1; }
+                50% { opacity: 0.7; }
+                100% { opacity: 1; }
+            }
+            /* iOS Safari 滚动优化 */
+            .ios-scroll {
+                -webkit-overflow-scrolling: touch;
+            }
+            /* 移除iOS按钮默认样式 */
+            input[type="button"], 
+            input[type="submit"], 
+            input[type="reset"], 
+            button {
+                -webkit-appearance: none;
+                appearance: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral font-sans text-dark min-h-screen ios-scroll">
+    <!-- 应用容器 -->
+    <div id="app" class="max-w-md mx-auto bg-white min-h-screen relative overflow-hidden">
+        <!-- 顶部导航栏 - 适配iOS状态栏 -->
+        <header class="bg-white shadow-sm fixed top-0 left-0 right-0 max-w-md mx-auto z-50 pt-6">
+            <div class="flex items-center justify-between p-4">
+                <button id="header-back" class="p-2 rounded-full hover:bg-neutral transition-colors hidden">
+                    <i class="fa fa-arrow-left text-dark"></i>
+                </button>
+                <h1 id="header-title" class="text-lg font-bold text-primary">可乐教育</h1>
+                <div class="w-8"></div> <!-- 占位元素，保持标题居中 -->
+            </div>
+        </header>
+        
+        <!-- 主内容区（带顶部 padding 避免被导航栏遮挡） -->
+        <main class="pt-24 ios-scroll">
+            <!-- 首页 -->
+            <div id="home-screen" class="p-6">
+                <!-- 欢迎卡片 -->
+                <div class="bg-gradient-to-r from-primary to-orange-500 rounded-2xl p-6 text-white mb-8 shadow-lg relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-white/20 rounded-full"></div>
+                    <div class="absolute right-10 top-10 w-8 h-8 bg-white/30 rounded-full"></div>
+                    
+                    <h2 class="text-xl font-bold mb-2 relative z-10">欢迎来到可乐教育</h2>
+                    <p class="opacity-90 text-sm relative z-10">快乐学习，轻松掌握知识</p>
+                    
+                    <div class="mt-6 flex items-center relative z-10">
+                        <i class="fa fa-book text-white/80 mr-2"></i>
+                        <span id="total-questions" class="text-sm">总题库：0 题</span>
+                    </div>
+                </div>
+                
+                <!-- 功能入口 -->
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-white rounded-xl p-5 shadow-md card-hover border border-orange-100" id="category-btn">
+                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+                            <i class="fa fa-th-large text-primary"></i>
+                        </div>
+                        <h3 class="font-bold">题型分类</h3>
+                        <p class="text-xs text-gray-500 mt-1">按题型专项练习</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-5 shadow-md card-hover border border-orange-100" id="random-mode-btn">
+                        <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center mb-3">
+                            <i class="fa fa-random text-accent"></i>
+                        </div>
+                        <h3 class="font-bold">随机练习</h3>
+                        <p class="text-xs text-gray-500 mt-1">随机出题练习</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-5 shadow-md card-hover border border-orange-100" id="exam-mode-btn">
+                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+                            <i class="fa fa-pencil text-primary"></i>
+                        </div>
+                        <h3 class="font-bold">模拟考试</h3>
+                        <p class="text-xs text-gray-500 mt-1">100题 · 60分钟</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-5 shadow-md card-hover border border-orange-100" id="wrong-questions-btn">
+                        <div class="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center mb-3">
+                            <i class="fa fa-exclamation-triangle text-danger"></i>
+                        </div>
+                        <h3 class="font-bold">错题集</h3>
+                        <p class="text-xs text-gray-500 mt-1" id="wrong-count">0 题</p>
+                    </div>
+                </div>
+                
+                <!-- 题库统计 -->
+                <div class="bg-white rounded-xl p-5 shadow-md border border-orange-100 mb-6">
+                    <h3 class="font-bold text-dark mb-4">题库统计</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="flex items-center">
+                                    <i class="fa fa-circle text-primary text-xs mr-2"></i>单选题 (1分/题)
+                                </span>
+                                <span id="single-count" class="font-medium">0 题</span>
+                            </div>
+                            <div class="w-full bg-orange-100 rounded-full h-2">
+                                <div id="single-progress" class="bg-primary h-2 rounded-full progress-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="flex items-center">
+                                    <i class="fa fa-circle text-secondary text-xs mr-2"></i>多选题 (2分/题)
+                                </span>
+                                <span id="multiple-count" class="font-medium">0 题</span>
+                            </div>
+                            <div class="w-full bg-orange-100 rounded-full h-2">
+                                <div id="multiple-progress" class="bg-secondary h-2 rounded-full progress-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="flex items-center">
+                                    <i class="fa fa-circle text-accent text-xs mr-2"></i>判断题 (1分/题)
+                                </span>
+                                <span id="judge-count" class="font-medium">0 题</span>
+                            </div>
+                            <div class="w-full bg-orange-100 rounded-full h-2">
+                                <div id="judge-progress" class="bg-accent h-2 rounded-full progress-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 导入按钮和制作人信息 -->
+                <div class="flex justify-between">
+                    <button id="import-btn" class="flex-1 mr-2 py-3 bg-white border border-orange-200 text-primary rounded-xl font-medium btn-effect flex items-center justify-center">
+                        <i class="fa fa-upload mr-2"></i> 导入题库
+                    </button>
+                    <span class="text-xs text-gray-500 self-end">制作人 by 可乐</span>
+                </div>
+            </div>
+            
+            <!-- 题型分类界面 -->
+            <div id="category-screen" class="p-6 hidden">
+                <h2 class="text-xl font-bold mb-6">选择题型</h2>
+                
+                <div class="space-y-6">
+                    <!-- 单选题 -->
+                    <div class="bg-white rounded-xl p-5 shadow-md border border-orange-100">
+                        <div class="flex items-center mb-4">
+                            <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mr-4">
+                                <i class="fa fa-dot-circle-o text-primary text-2xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg">单选题</h3>
+                                <p class="text-gray-500 text-sm">只有一个正确答案 · 共 <span id="single-num">0</span> 题</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="single-memorize-btn" class="py-3 bg-secondary/10 text-secondary rounded-xl font-medium btn-effect flex items-center justify-center">
+                                <i class="fa fa-book mr-2"></i> 背题模式
+                            </button>
+                            <button id="single-practice-btn" class="py-3 bg-primary/10 text-primary rounded-xl font-medium btn-effect flex items-center justify-center">
+                                <i class="fa fa-pencil mr-2"></i> 练习模式
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 多选题 -->
+                    <div class="bg-white rounded-xl p-5 shadow-md border border-orange-100">
+                        <div class="flex items-center mb-4">
+                            <div class="w-14 h-14 rounded-full bg-secondary/10 flex items-center justify-center mr-4">
+                                <i class="fa fa-check-square-o text-secondary text-2xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg">多选题</h3>
+                                <p class="text-gray-500 text-sm">有多个正确答案 · 共 <span id="multiple-num">0</span> 题</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="multiple-memorize-btn" class="py-3 bg-secondary/10 text-secondary rounded-xl font-medium btn-effect flex items-center justify-center">
+                                <i class="fa fa-book mr-2"></i> 背题模式
+                            </button>
+                            <button id="multiple-practice-btn" class="py-3 bg-primary/10 text-primary rounded-xl font-medium btn-effect flex items-center justify-center">
+                                <i class="fa fa-pencil mr-2"></i> 练习模式
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 判断题 -->
+                    <div class="bg-white rounded-xl p-5 shadow-md border border-orange-100">
+                        <div class="flex items-center mb-4">
+                            <div class="w-14 h-14 rounded-full bg-accent/10 flex items-center justify-center mr-4">
+                                <i class="fa fa-balance-scale text-accent text-2xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg">判断题</h3>
+                                <p class="text-gray-500 text-sm">正确或错误的判断 · 共 <span id="judge-num">0</span> 题</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="judge-memorize-btn" class="py-3 bg-secondary/10 text-secondary rounded-xl font-medium btn-effect flex items-center justify-center">
+                                <i class="fa fa-book mr-2"></i> 背题模式
+                            </button>
+                            <button id="judge-practice-btn" class="py-3 bg-primary/10 text-primary rounded-xl font-medium btn-effect flex items-center justify-center">
+                                <i class="fa fa-pencil mr-2"></i> 练习模式
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 错题集界面 -->
+            <div id="wrong-questions-screen" class="p-6 hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">错题集</h2>
+                    <button id="clear-wrong-btn" class="text-sm text-danger btn-effect">
+                        <i class="fa fa-trash mr-1"></i> 清空
+                    </button>
+                </div>
+                
+                <div id="wrong-empty" class="text-center py-10 hidden">
+                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-check-circle text-gray-400 text-3xl"></i>
+                    </div>
+                    <p class="text-gray-500">暂无错题，继续加油！</p>
+                </div>
+                
+                <div id="wrong-list" class="space-y-4">
+                    <!-- 错题将动态插入 -->
+                </div>
+                
+                <button id="study-wrong-btn" class="w-full py-3 bg-primary text-white rounded-xl font-medium btn-effect mt-6 hidden">
+                    <i class="fa fa-book mr-2"></i> 开始复习错题
+                </button>
+            </div>
+            
+            <!-- 导入题库界面 -->
+            <div id="import-screen" class="p-6 hidden">
+                <h2 class="text-xl font-bold mb-6">导入题库</h2>
+                
+                <div class="bg-white rounded-xl p-5 shadow-md border border-orange-100 mb-6">
+                    <p class="text-gray-600 mb-4">请选择JSON格式的题库文件</p>
+                    
+                    <label class="w-full border-2 border-dashed border-orange-200 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-colors">
+                        <input type="file" id="file-upload" accept=".json" class="hidden">
+                        <div class="space-y-2">
+                            <i class="fa fa-file-text-o text-3xl text-gray-400"></i>
+                            <p id="file-name" class="text-gray-600">点击或拖拽文件到此处</p>
+                            <p class="text-xs text-gray-400">支持格式: .json</p>
+                        </div>
+                    </label>
+                </div>
+                
+                <button id="confirm-import" class="w-full py-4 bg-primary text-white rounded-xl font-medium btn-effect disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    确认导入
+                </button>
+            </div>
+            
+            <!-- 学习/练习模式界面 -->
+            <div id="study-screen" class="p-6 hidden">
+                <!-- 答案反馈提示 -->
+                <div id="answer-correct" class="bg-secondary/10 text-secondary rounded-xl p-3 mb-4 hidden bounce-in">
+                    <div class="flex items-center">
+                        <i class="fa fa-check-circle mr-2"></i>
+                        <span>回答正确！</span>
+                    </div>
+                </div>
+                
+                <div id="answer-error" class="bg-danger/10 text-danger rounded-xl p-3 mb-4 hidden bounce-in">
+                    <div class="flex items-center">
+                        <i class="fa fa-times-circle mr-2"></i>
+                        <span>回答错误，正确答案如下：</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center mb-4">
+                    <div class="text-sm text-gray-500">
+                        <span id="study-current">1</span> / <span id="study-total">0</span>
+                    </div>
+                    <div id="question-type-badge" class="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">
+                        单选题
+                    </div>
+                </div>
+                
+                <div class="w-full bg-orange-100 rounded-full h-1.5 mb-6">
+                    <div id="study-progress" class="bg-primary h-1.5 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                
+                <div class="mb-6 bg-white rounded-xl p-5 shadow-md border border-orange-100">
+                    <h3 id="study-question" class="text-base font-medium leading-relaxed">题目将在这里显示</h3>
+                </div>
+                
+                <div id="study-options" class="space-y-3 mb-6">
+                    <!-- 选项将动态插入 -->
+                </div>
+                
+                <!-- 背题模式特有提示 -->
+                <div id="memorize-hint" class="mb-6 hidden">
+                    <div class="bg-secondary/10 text-secondary rounded-xl p-3 text-sm">
+                        <i class="fa fa-info-circle mr-2"></i>
+                        <span>背题模式：直接显示正确答案，适合快速记忆</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between">
+                    <button id="study-prev" class="px-6 py-3 bg-white border border-orange-200 rounded-lg text-primary btn-effect disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <i class="fa fa-arrow-left mr-1"></i> 上一题
+                    </button>
+                    <button id="study-next" class="px-6 py-3 bg-primary text-white rounded-lg btn-effect disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        下一题 <i class="fa fa-arrow-right mr-1"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 考试模式界面 -->
+            <div id="exam-screen" class="p-6 hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="text-sm text-gray-500">
+                        <span id="exam-current">1</span> / <span id="exam-total">100</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div id="exam-timer" class="text-sm font-medium mr-3">
+                            60:00
+                        </div>
+                        <div id="exam-type-badge" class="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">
+                            单选题
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full bg-orange-100 rounded-full h-1.5 mb-6">
+                    <div id="exam-progress" class="bg-primary h-1.5 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                
+                <div class="mb-6 bg-white rounded-xl p-5 shadow-md border border-orange-100">
+                    <h3 id="exam-question" class="text-base font-medium leading-relaxed">题目将在这里显示</h3>
+                </div>
+                
+                <div id="exam-options" class="space-y-3 mb-8">
+                    <!-- 选项将动态插入 -->
+                </div>
+                
+                <div class="flex justify-between">
+                    <button id="exam-prev" class="px-6 py-3 bg-white border border-orange-200 rounded-lg text-primary btn-effect disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <i class="fa fa-arrow-left mr-1"></i> 上一题
+                    </button>
+                    <button id="exam-next" class="px-6 py-3 bg-primary text-white rounded-lg btn-effect disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        下一题 <i class="fa fa-arrow-right mr-1"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 考试结果界面 -->
+            <div id="result-screen" class="p-6 hidden">
+                <div class="text-center py-6">
+                    <div id="result-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-secondary/10 mb-4">
+                        <i class="fa fa-check text-secondary text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">考试完成</h2>
+                    <p class="text-gray-500 mt-1" id="result-status">恭喜您通过考试！</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-5 shadow-md border border-orange-100 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-600">总分</span>
+                        <span id="result-score" class="text-2xl font-bold text-primary">0/100</span>
+                    </div>
+                    <div class="w-full bg-orange-100 rounded-full h-2.5">
+                        <div id="result-progress" class="bg-primary h-2.5 rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-3 mt-6">
+                        <div class="bg-neutral rounded-lg p-3 text-center border border-orange-100">
+                            <p class="text-gray-500 text-xs">单选题 (40题)</p>
+                            <p id="result-single" class="text-primary font-bold text-lg">0分</p>
+                        </div>
+                        <div class="bg-neutral rounded-lg p-3 text-center border border-orange-100">
+                            <p class="text-gray-500 text-xs">多选题 (20题)</p>
+                            <p id="result-multiple" class="text-secondary font-bold text-lg">0分</p>
+                        </div>
+                        <div class="bg-neutral rounded-lg p-3 text-center border border-orange-100">
+                            <p class="text-gray-500 text-xs">判断题 (40题)</p>
+                            <p id="result-judge" class="text-accent font-bold text-lg">0分</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <button id="review-answers" class="w-full py-4 bg-white border border-orange-200 text-primary rounded-xl font-medium btn-effect">
+                        <i class="fa fa-list mr-2"></i> 查看错题
+                    </button>
+                    <button id="restart-exam" class="w-full py-4 bg-primary text-white rounded-xl font-medium btn-effect">
+                        <i class="fa fa-refresh mr-2"></i> 重新考试
+                    </button>
+                    <button id="back-to-home-from-result" class="w-full py-4 bg-gray-100 text-gray-600 rounded-xl font-medium btn-effect">
+                        <i class="fa fa-home mr-2"></i> 返回首页
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 应用状态管理
+        const appState = {
+            allQuestions: [],
+            wrongQuestions: [],
+            categorizedQuestions: {
+                single: [],
+                multiple: [],
+                judge: []
+            },
+            currentMode: null, // 'memorize', 'practice', 'exam', 'random'
+            currentCategory: null,
+            currentQuestionIndex: 0,
+            currentQuestions: [],
+            userAnswers: {},
+            examResults: null,
+            examTimer: null,
+            examTimeLeft: 60 * 60,
+            showFeedback: false,
+            navigationHistory: [],
+            activeScreen: 'home-screen'
+        };
+
+        // DOM元素
+        const elements = {
+            // 导航栏
+            headerBack: document.getElementById('header-back'),
+            headerTitle: document.getElementById('header-title'),
+            
+            // 首页
+            homeScreen: document.getElementById('home-screen'),
+            totalQuestions: document.getElementById('total-questions'),
+            singleCount: document.getElementById('single-count'),
+            multipleCount: document.getElementById('multiple-count'),
+            judgeCount: document.getElementById('judge-count'),
+            singleProgress: document.getElementById('single-progress'),
+            multipleProgress: document.getElementById('multiple-progress'),
+            judgeProgress: document.getElementById('judge-progress'),
+            categoryBtn: document.getElementById('category-btn'),
+            randomModeBtn: document.getElementById('random-mode-btn'),
+            examModeBtn: document.getElementById('exam-mode-btn'),
+            wrongQuestionsBtn: document.getElementById('wrong-questions-btn'),
+            wrongCount: document.getElementById('wrong-count'),
+            importBtn: document.getElementById('import-btn'),
+            
+            // 题型分类界面
+            categoryScreen: document.getElementById('category-screen'),
+            singleNum: document.getElementById('single-num'),
+            multipleNum: document.getElementById('multiple-num'),
+            judgeNum: document.getElementById('judge-num'),
+            singleMemorizeBtn: document.getElementById('single-memorize-btn'),
+            singlePracticeBtn: document.getElementById('single-practice-btn'),
+            multipleMemorizeBtn: document.getElementById('multiple-memorize-btn'),
+            multiplePracticeBtn: document.getElementById('multiple-practice-btn'),
+            judgeMemorizeBtn: document.getElementById('judge-memorize-btn'),
+            judgePracticeBtn: document.getElementById('judge-practice-btn'),
+            
+            // 错题集界面
+            wrongQuestionsScreen: document.getElementById('wrong-questions-screen'),
+            wrongEmpty: document.getElementById('wrong-empty'),
+            wrongList: document.getElementById('wrong-list'),
+            clearWrongBtn: document.getElementById('clear-wrong-btn'),
+            studyWrongBtn: document.getElementById('study-wrong-btn'),
+            
+            // 导入界面
+            importScreen: document.getElementById('import-screen'),
+            fileUpload: document.getElementById('file-upload'),
+            fileName: document.getElementById('file-name'),
+            confirmImport: document.getElementById('confirm-import'),
+            
+            // 学习/练习模式
+            studyScreen: document.getElementById('study-screen'),
+            studyCurrent: document.getElementById('study-current'),
+            studyTotal: document.getElementById('study-total'),
+            studyProgress: document.getElementById('study-progress'),
+            studyQuestion: document.getElementById('study-question'),
+            studyOptions: document.getElementById('study-options'),
+            studyPrev: document.getElementById('study-prev'),
+            studyNext: document.getElementById('study-next'),
+            questionTypeBadge: document.getElementById('question-type-badge'),
+            answerCorrect: document.getElementById('answer-correct'),
+            answerError: document.getElementById('answer-error'),
+            memorizeHint: document.getElementById('memorize-hint'),
+            
+            // 考试模式
+            examScreen: document.getElementById('exam-screen'),
+            examCurrent: document.getElementById('exam-current'),
+            examTotal: document.getElementById('exam-total'),
+            examProgress: document.getElementById('exam-progress'),
+            examQuestion: document.getElementById('exam-question'),
+            examOptions: document.getElementById('exam-options'),
+            examPrev: document.getElementById('exam-prev'),
+            examNext: document.getElementById('exam-next'),
+            examTypeBadge: document.getElementById('exam-type-badge'),
+            examTimer: document.getElementById('exam-timer'),
+            
+            // 结果界面
+            resultScreen: document.getElementById('result-screen'),
+            resultIcon: document.getElementById('result-icon'),
+            resultStatus: document.getElementById('result-status'),
+            resultScore: document.getElementById('result-score'),
+            resultProgress: document.getElementById('result-progress'),
+            resultSingle: document.getElementById('result-single'),
+            resultMultiple: document.getElementById('result-multiple'),
+            resultJudge: document.getElementById('result-judge'),
+            reviewAnswers: document.getElementById('review-answers'),
+            restartExam: document.getElementById('restart-exam'),
+            backToHomeFromResult: document.getElementById('back-to-home-from-result')
+        };
+
+        // 屏幕切换函数 - iOS优化版
+        function showScreen(screenId, title = '可乐教育', showBack = false) {
+            if (appState.activeScreen !== screenId) {
+                if (appState.navigationHistory.length > 10) {
+                    appState.navigationHistory.shift();
+                }
+                appState.navigationHistory.push(appState.activeScreen);
+            }
+            
+            // 隐藏当前屏幕，显示目标屏幕
+            document.getElementById(appState.activeScreen).classList.add('hidden');
+            document.getElementById(screenId).classList.remove('hidden');
+            
+            // 更新状态
+            appState.activeScreen = screenId;
+            
+            // 更新导航栏
+            elements.headerTitle.textContent = title;
+            elements.headerBack.classList.toggle('hidden', !showBack);
+            
+            // 强制重绘，解决iOS渲染问题
+            void document.body.offsetWidth;
+            
+            // 滚动到顶部（解决iOS滚动位置记忆问题）
+            window.scrollTo(0, 0);
+        }
+
+        // 返回函数
+        function goBack() {
+            if (appState.navigationHistory.length > 0) {
+                const previousScreen = appState.navigationHistory.pop();
+                
+                if (appState.currentMode === 'exam' && previousScreen !== 'home-screen') {
+                    if (confirm('确定要退出考试吗？当前进度将丢失。')) {
+                        stopExamTimer();
+                        appState.currentMode = null;
+                        showScreen(previousScreen, getScreenTitle(previousScreen), appState.navigationHistory.length > 0);
+                    }
+                    return;
+                }
+                
+                if (previousScreen === 'home-screen') {
+                    appState.currentMode = null;
+                    appState.currentCategory = null;
+                }
+                
+                appState.showFeedback = false;
+                showScreen(previousScreen, getScreenTitle(previousScreen), appState.navigationHistory.length > 0);
+            } else {
+                showScreen('home-screen', '可乐教育', false);
+                appState.currentMode = null;
+                appState.currentCategory = null;
+            }
+        }
+
+        // 获取屏幕标题
+        function getScreenTitle(screenId) {
+            const titles = {
+                'home-screen': '可乐教育',
+                'category-screen': '选择题型',
+                'import-screen': '导入题库',
+                'wrong-questions-screen': '错题集',
+                'result-screen': '考试结果'
+            };
+            
+            if (screenId === 'study-screen' || screenId === 'exam-screen') {
+                return elements.headerTitle.textContent;
+            }
+            
+            return titles[screenId] || '可乐教育';
+        }
+
+        // 分类题目（按题型）
+        function categorizeQuestions() {
+            const single = [];
+            const multiple = [];
+            const judge = [];
+            
+            appState.allQuestions.forEach(question => {
+                const isJudge = question.options.length === 2 && 
+                               (question.options[0] === '正确' && question.options[1] === '错误' ||
+                                question.options[0] === '对' && question.options[1] === '错');
+                                
+                if (isJudge) {
+                    judge.push(question);
+                } else if (question.answer && question.answer.length > 1) {
+                    multiple.push(question);
+                } else {
+                    single.push(question);
+                }
+            });
+            
+            appState.categorizedQuestions = { single, multiple, judge };
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            const total = appState.allQuestions.length;
+            const { single, multiple, judge } = appState.categorizedQuestions;
+            
+            // 更新首页统计
+            elements.totalQuestions.textContent = `总题库：${total} 题`;
+            elements.singleCount.textContent = `${single.length} 题`;
+            elements.multipleCount.textContent = `${multiple.length} 题`;
+            elements.judgeCount.textContent = `${judge.length} 题`;
+            
+            // 更新进度条
+            const maxCount = Math.max(single.length, multiple.length, judge.length);
+            elements.singleProgress.style.width = maxCount > 0 ? `${(single.length / maxCount) * 100}%` : '0%';
+            elements.multipleProgress.style.width = maxCount > 0 ? `${(multiple.length / maxCount) * 100}%` : '0%';
+            elements.judgeProgress.style.width = maxCount > 0 ? `${(judge.length / maxCount) * 100}%` : '0%';
+            
+            // 更新分类页面数字
+            elements.singleNum.textContent = single.length;
+            elements.multipleNum.textContent = multiple.length;
+            elements.judgeNum.textContent = judge.length;
+            
+            // 更新题型按钮状态
+            elements.singleMemorizeBtn.disabled = single.length === 0;
+            elements.singlePracticeBtn.disabled = single.length === 0;
+            elements.multipleMemorizeBtn.disabled = multiple.length === 0;
+            elements.multiplePracticeBtn.disabled = multiple.length === 0;
+            elements.judgeMemorizeBtn.disabled = judge.length === 0;
+            elements.judgePracticeBtn.disabled = judge.length === 0;
+            
+            // 更新错题计数
+            elements.wrongCount.textContent = `${appState.wrongQuestions.length} 题`;
+            
+            // 启用/禁用按钮
+            elements.categoryBtn.style.opacity = total > 0 ? '1' : '0.6';
+            elements.categoryBtn.style.pointerEvents = total > 0 ? 'auto' : 'none';
+            elements.randomModeBtn.style.opacity = total > 0 ? '1' : '0.6';
+            elements.randomModeBtn.style.pointerEvents = total > 0 ? 'auto' : 'none';
+            
+            // 考试模式需要满足：单选题>=40，多选题>=20，判断题>=40
+            const canExam = single.length >= 40 && multiple.length >= 20 && judge.length >= 40;
+            elements.examModeBtn.style.opacity = canExam ? '1' : '0.6';
+            elements.examModeBtn.style.pointerEvents = canExam ? 'auto' : 'none';
+            
+            // 错题集按钮状态
+            elements.wrongQuestionsBtn.style.opacity = appState.wrongQuestions.length > 0 ? '1' : '0.6';
+            elements.wrongQuestionsBtn.style.pointerEvents = appState.wrongQuestions.length > 0 ? 'auto' : 'none';
+        }
+
+        // 更新错题集显示
+        function updateWrongQuestionsDisplay() {
+            if (appState.wrongQuestions.length === 0) {
+                elements.wrongEmpty.classList.remove('hidden');
+                elements.wrongList.classList.add('hidden');
+                elements.studyWrongBtn.classList.add('hidden');
+                return;
+            }
+            
+            elements.wrongEmpty.classList.add('hidden');
+            elements.wrongList.classList.remove('hidden');
+            elements.studyWrongBtn.classList.remove('hidden');
+            
+            // 清空现有内容
+            elements.wrongList.innerHTML = '';
+            
+            // 添加错题（限制最多显示10题）
+            appState.wrongQuestions.slice(0, 10).forEach((question, index) => {
+                const typeInfo = getQuestionTypeInfo(question);
+                const wrongItem = document.createElement('div');
+                wrongItem.className = 'bg-white rounded-xl p-4 shadow-md border border-orange-100';
+                
+                wrongItem.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs px-2 py-1 rounded-full ${typeInfo.badgeClass}">${typeInfo.name}</span>
+                        <span class="text-xs text-gray-500">第${index + 1}题</span>
+                    </div>
+                    <p class="text-sm mb-2 line-clamp-2">${question.question}</p>
+                `;
+                
+                elements.wrongList.appendChild(wrongItem);
+            });
+            
+            // 如果有更多错题，显示提示
+            if (appState.wrongQuestions.length > 10) {
+                const moreItem = document.createElement('div');
+                moreItem.className = 'text-center text-sm text-gray-500 py-2';
+                moreItem.textContent = `... 还有 ${appState.wrongQuestions.length - 10} 道错题`;
+                elements.wrongList.appendChild(moreItem);
+            }
+        }
+
+        // 添加到错题集（去重）
+        function addToWrongQuestions(question) {
+            const exists = appState.wrongQuestions.some(q => q.id === question.id);
+            if (!exists) {
+                appState.wrongQuestions.push(question);
+                saveWrongQuestions();
+                updateStats();
+            }
+        }
+
+        // 从错题集移除
+        function removeFromWrongQuestions(questionId) {
+            appState.wrongQuestions = appState.wrongQuestions.filter(q => q.id !== questionId);
+            saveWrongQuestions();
+            updateStats();
+        }
+
+        // 清空错题集
+        function clearWrongQuestions() {
+            if (confirm('确定要清空所有错题吗？')) {
+                appState.wrongQuestions = [];
+                saveWrongQuestions();
+                updateStats();
+                updateWrongQuestionsDisplay();
+            }
+        }
+
+        // 导入题库 - iOS文件处理优化
+        function importQuestions(questions) {
+            // 合并题库，避免重复
+            const existingIds = new Set(appState.allQuestions.map(q => q.id));
+            const newQuestions = questions.filter(q => !existingIds.has(q.id));
+            
+            if (newQuestions.length === 0) {
+                alert('没有新题目可导入');
+                return false;
+            }
+            
+            appState.allQuestions = [...appState.allQuestions, ...newQuestions];
+            categorizeQuestions();
+            updateStats();
+            
+            // 保存到本地存储
+            try {
+                localStorage.setItem('quizQuestions', JSON.stringify(appState.allQuestions));
+            } catch (e) {
+                console.error('保存题库失败', e);
+                alert('题库过大，保存失败，请尝试减少题目数量');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // 保存错题集
+        function saveWrongQuestions() {
+            try {
+                localStorage.setItem('wrongQuestions', JSON.stringify(appState.wrongQuestions));
+            } catch (e) {
+                console.error('保存错题集失败', e);
+                alert('错题集过大，保存失败');
+            }
+        }
+
+        // 加载本地存储的数据
+        function loadSavedData() {
+            // 加载题库
+            const savedQuestions = localStorage.getItem('quizQuestions');
+            if (savedQuestions) {
+                try {
+                    // iOS上处理大JSON的优化
+                    const parsed = JSON.parse(savedQuestions);
+                    if (Array.isArray(parsed)) {
+                        appState.allQuestions = parsed;
+                        categorizeQuestions();
+                    }
+                } catch (e) {
+                    console.error('加载保存的题库失败', e);
+                    localStorage.removeItem('quizQuestions');
+                }
+            }
+            
+            // 加载错题集
+            const savedWrongQuestions = localStorage.getItem('wrongQuestions');
+            if (savedWrongQuestions) {
+                try {
+                    const parsed = JSON.parse(savedWrongQuestions);
+                    if (Array.isArray(parsed)) {
+                        appState.wrongQuestions = parsed;
+                    }
+                } catch (e) {
+                    console.error('加载错题集失败', e);
+                    localStorage.removeItem('wrongQuestions');
+                }
+            }
+            
+            updateStats();
+        }
+
+        // 获取题型名称和样式
+        function getQuestionTypeInfo(question) {
+            const isJudge = question.options.length === 2 && 
+                           (question.options[0] === '正确' && question.options[1] === '错误' ||
+                            question.options[0] === '对' && question.options[1] === '错');
+                            
+            if (isJudge) {
+                return {
+                    type: 'judge',
+                    name: '判断题',
+                    badgeClass: 'bg-accent/10 text-accent',
+                    score: 1
+                };
+            } else if (question.answer && question.answer.length > 1) {
+                return {
+                    type: 'multiple',
+                    name: '多选题',
+                    badgeClass: 'bg-secondary/10 text-secondary',
+                    score: 2
+                };
+            } else {
+                return {
+                    type: 'single',
+                    name: '单选题',
+                    badgeClass: 'bg-primary/10 text-primary',
+                    score: 1
+                };
+            }
+        }
+
+        // 显示学习/练习模式题目
+        function displayStudyQuestion() {
+            const question = appState.currentQuestions[appState.currentQuestionIndex];
+            if (!question) return;
+            
+            // 获取题型信息
+            const typeInfo = getQuestionTypeInfo(question);
+            
+            // 更新题型标签
+            elements.questionTypeBadge.className = `text-xs px-2 py-1 rounded-full ${typeInfo.badgeClass}`;
+            elements.questionTypeBadge.textContent = typeInfo.name;
+            
+            // 更新题目内容
+            elements.studyQuestion.textContent = question.question;
+            elements.studyCurrent.textContent = appState.currentQuestionIndex + 1;
+            elements.studyTotal.textContent = appState.currentQuestions.length;
+            elements.studyProgress.style.width = `${((appState.currentQuestionIndex + 1) / appState.currentQuestions.length) * 100}%`;
+            
+            // 隐藏反馈提示
+            elements.answerCorrect.classList.add('hidden');
+            elements.answerError.classList.add('hidden');
+            
+            // 清空并添加选项
+            elements.studyOptions.innerHTML = '';
+            question.options.forEach((option, index) => {
+                // 跳过空选项
+                if (option === '(无)' || !option) return;
+                
+                const isCorrect = question.answer.includes(index);
+                const isSelected = appState.userAnswers[question.id] === index || 
+                                  (Array.isArray(appState.userAnswers[question.id]) && 
+                                   appState.userAnswers[question.id].includes(index));
+                                   
+                const optionEl = document.createElement('button');
+                optionEl.type = 'button';
+                
+                // 背题模式：直接显示正确答案，禁用选择
+                if (appState.currentMode === 'memorize') {
+                    optionEl.disabled = true;
+                    optionEl.className = `w-full text-left p-4 rounded-lg border ${isCorrect ? 'border-secondary bg-secondary/5' : 'border-orange-100'}`;
+                } 
+                // 练习模式：可选择，显示选择状态
+                else {
+                    optionEl.disabled = appState.showFeedback;
+                    optionEl.className = `w-full text-left p-4 rounded-lg border transition-colors btn-effect ${
+                        appState.showFeedback 
+                            ? (isCorrect ? 'border-secondary bg-secondary/5' : 'border-gray-200 opacity-50')
+                            : (isSelected ? 'border-primary bg-primary/5' : 'border-orange-100 hover:border-primary/30')
+                    }`;
+                }
+                
+                // 判断题使用特殊标记
+                const prefix = typeInfo.type === 'judge' ? '' : `${String.fromCharCode(65 + index)}. `;
+                
+                // 显示正确答案标记
+                const correctMark = isCorrect ? '<i class="fa fa-check-circle text-secondary mt-1 ml-2"></i>' : '';
+                
+                optionEl.innerHTML = `
+                    <div class="flex items-start">
+                        <span class="flex-1">${prefix}${option}</span>
+                        ${(appState.currentMode === 'memorize' || appState.showFeedback) ? correctMark : ''}
+                    </div>
+                `;
+                
+                // 练习模式添加点击事件 - iOS触摸优化
+                if (appState.currentMode === 'practice' && !appState.showFeedback) {
+                    optionEl.addEventListener('touchstart', () => {
+                        optionEl.classList.add('opacity-80');
+                    });
+                    
+                    optionEl.addEventListener('touchend', () => {
+                        optionEl.classList.remove('opacity-80');
+                    });
+                    
+                    optionEl.addEventListener('click', () => {
+                        // 多选题允许多选，单选题和判断题只能选一个
+                        if (typeInfo.type === 'multiple') {
+                            if (!appState.userAnswers[question.id]) {
+                                appState.userAnswers[question.id] = [];
+                            }
+                            const idx = appState.userAnswers[question.id].indexOf(index);
+                            if (idx > -1) {
+                                appState.userAnswers[question.id].splice(idx, 1);
+                            } else {
+                                appState.userAnswers[question.id].push(index);
+                            }
+                        } else {
+                            appState.userAnswers[question.id] = index;
+                        }
+                        
+                        // 启用下一题按钮
+                        elements.studyNext.disabled = false;
+                        
+                        // 重新渲染选项以更新选中状态
+                        displayStudyQuestion();
+                    });
+                }
+                
+                elements.studyOptions.appendChild(optionEl);
+            });
+            
+            // 显示背题模式提示
+            elements.memorizeHint.classList.toggle('hidden', appState.currentMode !== 'memorize');
+            
+            // 更新导航按钮状态
+            elements.studyPrev.disabled = appState.currentQuestionIndex === 0;
+            
+            // 背题模式始终启用下一题
+            if (appState.currentMode === 'memorize') {
+                elements.studyNext.disabled = appState.currentQuestionIndex === appState.currentQuestions.length - 1;
+            } 
+            // 练习模式根据是否有答案或反馈状态启用下一题
+            else {
+                const hasAnswer = appState.userAnswers[question.id] !== undefined;
+                elements.studyNext.disabled = !hasAnswer && !appState.showFeedback;
+            }
+        }
+
+        // 开始学习模式（背题或练习）
+        function startStudyMode(category, mode) {
+            appState.currentMode = mode;
+            appState.currentCategory = category;
+            appState.userAnswers = {};
+            appState.showFeedback = false;
+            
+            // 根据分类获取题目
+            switch(category) {
+                case 'single':
+                    appState.currentQuestions = [...appState.categorizedQuestions.single];
+                    break;
+                case 'multiple':
+                    appState.currentQuestions = [...appState.categorizedQuestions.multiple];
+                    break;
+                case 'judge':
+                    appState.currentQuestions = [...appState.categorizedQuestions.judge];
+                    break;
+                case 'random':
+                    appState.currentQuestions = [...appState.allQuestions].sort(() => 0.5 - Math.random());
+                    break;
+                case 'wrong':
+                    appState.currentQuestions = [...appState.wrongQuestions];
+                    break;
+            }
+            
+            // 获取模式标题
+            const typeNames = {
+                'single': '单选题',
+                'multiple': '多选题',
+                'judge': '判断题',
+                'random': '随机练习',
+                'wrong': '错题复习'
+            };
+            const modeNames = {
+                'memorize': '背题模式',
+                'practice': '练习模式'
+            };
+            const title = `${typeNames[category]} ${modeNames[mode]}`;
+            
+            appState.currentQuestionIndex = 0;
+            showScreen('study-screen', title, true);
+            displayStudyQuestion();
+        }
+
+        // 学习模式下一题
+        function studyNextQuestion() {
+            const currentQuestion = appState.currentQuestions[appState.currentQuestionIndex];
+            
+            // 背题模式：直接进入下一题
+            if (appState.currentMode === 'memorize') {
+                if (appState.currentQuestionIndex < appState.currentQuestions.length - 1) {
+                    appState.currentQuestionIndex++;
+                    displayStudyQuestion();
+                }
+                return;
+            }
+            
+            // 练习模式：处理答案反馈
+            if (appState.showFeedback) {
+                // 已经显示反馈，进入下一题
+                appState.showFeedback = false;
+                appState.userAnswers = {};
+                
+                if (appState.currentQuestionIndex < appState.currentQuestions.length - 1) {
+                    appState.currentQuestionIndex++;
+                    displayStudyQuestion();
+                }
+                return;
+            }
+            
+            // 练习模式：检查答案并显示反馈
+            const userAnswer = appState.userAnswers[currentQuestion.id] || [];
+            const sortedUserAnswer = Array.isArray(userAnswer) ? [...userAnswer].sort() : [userAnswer];
+            const sortedCorrectAnswer = [...currentQuestion.answer].sort();
+            
+            const isCorrect = JSON.stringify(sortedUserAnswer) === JSON.stringify(sortedCorrectAnswer);
+            
+            // 显示相应的反馈
+            appState.showFeedback = true;
+            if (isCorrect) {
+                elements.answerCorrect.classList.remove('hidden');
+                removeFromWrongQuestions(currentQuestion.id);
+            } else {
+                elements.answerError.classList.remove('hidden');
+                addToWrongQuestions(currentQuestion);
+            }
+            
+            // 重新渲染以显示正确答案和反馈
+            displayStudyQuestion();
+        }
+
+        // 显示考试模式题目
+        function displayExamQuestion() {
+            const question = appState.currentQuestions[appState.currentQuestionIndex];
+            if (!question) return;
+            
+            // 获取题型信息
+            const typeInfo = getQuestionTypeInfo(question);
+            
+            // 更新题型标签
+            elements.examTypeBadge.className = `text-xs px-2 py-1 rounded-full ${typeInfo.badgeClass}`;
+            elements.examTypeBadge.textContent = typeInfo.name;
+            
+            // 更新题目内容
+            elements.examQuestion.textContent = question.question;
+            elements.examCurrent.textContent = appState.currentQuestionIndex + 1;
+            elements.examProgress.style.width = `${((appState.currentQuestionIndex + 1) / appState.currentQuestions.length) * 100}%`;
+            
+            // 清空并添加选项
+            elements.examOptions.innerHTML = '';
+            question.options.forEach((option, index) => {
+                if (option === '(无)' || !option) return;
+                
+                const isSelected = Array.isArray(appState.userAnswers[question.id]) 
+                    ? appState.userAnswers[question.id].includes(index)
+                    : appState.userAnswers[question.id] === index;
+                
+                const optionEl = document.createElement('button');
+                optionEl.type = 'button';
+                
+                const isMultiple = typeInfo.type === 'multiple';
+                optionEl.className = `w-full text-left p-4 rounded-lg border transition-colors ${
+                    isSelected ? `border-primary bg-primary/5` : 'border-orange-100 hover:border-primary/30'
+                }`;
+                
+                // iOS触摸反馈
+                optionEl.addEventListener('touchstart', () => {
+                    optionEl.classList.add('opacity-80');
+                });
+                
+                optionEl.addEventListener('touchend', () => {
+                    optionEl.classList.remove('opacity-80');
+                });
+                
+                const prefix = typeInfo.type === 'judge' ? '' : `${String.fromCharCode(65 + index)}. `;
+                
+                optionEl.innerHTML = `
+                    <div class="flex items-start">
+                        <span class="flex-1">${prefix}${option}</span>
+                    </div>
+                `;
+                
+                optionEl.addEventListener('click', () => {
+                    if (isMultiple) {
+                        if (!appState.userAnswers[question.id]) {
+                            appState.userAnswers[question.id] = [];
+                        }
+                        const idx = appState.userAnswers[question.id].indexOf(index);
+                        if (idx > -1) {
+                            appState.userAnswers[question.id].splice(idx, 1);
+                        } else {
+                            appState.userAnswers[question.id].push(index);
+                        }
+                    } else {
+                        appState.userAnswers[question.id] = index;
+                    }
+                    
+                    const hasAnswer = isMultiple 
+                        ? (appState.userAnswers[question.id] && appState.userAnswers[question.id].length > 0)
+                        : (appState.userAnswers[question.id] !== undefined);
+                        
+                    elements.examNext.disabled = !hasAnswer;
+                    displayExamQuestion();
+                });
+                
+                elements.examOptions.appendChild(optionEl);
+            });
+            
+            elements.examPrev.disabled = appState.currentQuestionIndex === 0;
+            
+            const isMultiple = typeInfo.type === 'multiple';
+            const hasAnswer = isMultiple 
+                ? (appState.userAnswers[question.id] && appState.userAnswers[question.id].length > 0)
+                : (appState.userAnswers[question.id] !== undefined);
+                
+            elements.examNext.disabled = !hasAnswer;
+        }
+
+        // 格式化时间
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 开始考试计时器 - iOS定时器优化
+        function startExamTimer() {
+            if (appState.examTimer) {
+                clearInterval(appState.examTimer);
+            }
+            
+            appState.examTimeLeft = 60 * 60;
+            elements.examTimer.textContent = formatTime(appState.examTimeLeft);
+            
+            // 使用requestAnimationFrame优化iOS定时器精度
+            let lastUpdate = Date.now();
+            
+            function updateTimer() {
+                const now = Date.now();
+                const elapsed = Math.floor((now - lastUpdate) / 1000);
+                
+                if (elapsed > 0) {
+                    appState.examTimeLeft -= elapsed;
+                    lastUpdate = now;
+                    elements.examTimer.textContent = formatTime(appState.examTimeLeft);
+                    
+                    if (appState.examTimeLeft <= 300) {
+                        elements.examTimer.classList.add('text-danger', 'pulse');
+                    }
+                    
+                    if (appState.examTimeLeft <= 0) {
+                        appState.examTimeLeft = 0;
+                        elements.examTimer.textContent = formatTime(appState.examTimeLeft);
+                        calculateExamResults();
+                        showScreen('result-screen', '考试结果', true);
+                        return;
+                    }
+                }
+                
+                appState.examTimer = requestAnimationFrame(updateTimer);
+            }
+            
+            appState.examTimer = requestAnimationFrame(updateTimer);
+        }
+
+        // 停止考试计时器
+        function stopExamTimer() {
+            if (appState.examTimer) {
+                cancelAnimationFrame(appState.examTimer);
+                appState.examTimer = null;
+            }
+        }
+
+        // 开始考试模式
+        function startExamMode() {
+            appState.currentMode = 'exam';
+            appState.userAnswers = {};
+            
+            const single = [...appState.categorizedQuestions.single]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 40);
+                
+            const multiple = [...appState.categorizedQuestions.multiple]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 20);
+                
+            const judge = [...appState.categorizedQuestions.judge]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 40);
+            
+            appState.currentQuestions = [...single, ...multiple, ...judge]
+                .sort(() => 0.5 - Math.random());
+                
+            appState.currentQuestionIndex = 0;
+            showScreen('exam-screen', '模拟考试', true);
+            displayExamQuestion();
+            startExamTimer();
+        }
+
+        // 计算考试结果
+        function calculateExamResults() {
+            stopExamTimer();
+            
+            let totalScore = 0;
+            let singleScore = 0;
+            let multipleScore = 0;
+            let judgeScore = 0;
+            let wrongQuestions = [];
+            
+            appState.currentQuestions.forEach(question => {
+                const typeInfo = getQuestionTypeInfo(question);
+                const userAnswer = appState.userAnswers[question.id] || [];
+                const sortedUserAnswer = Array.isArray(userAnswer) ? [...userAnswer].sort() : [userAnswer];
+                const sortedCorrectAnswer = [...question.answer].sort();
+                
+                const isCorrect = JSON.stringify(sortedUserAnswer) === JSON.stringify(sortedCorrectAnswer);
+                
+                if (isCorrect) {
+                    totalScore += typeInfo.score;
+                    switch(typeInfo.type) {
+                        case 'single':
+                            singleScore += typeInfo.score;
+                            break;
+                        case 'multiple':
+                            multipleScore += typeInfo.score;
+                            break;
+                        case 'judge':
+                            judgeScore += typeInfo.score;
+                            break;
+                    }
+                } else {
+                    wrongQuestions.push(question);
+                }
+            });
+            
+            wrongQuestions.forEach(question => {
+                addToWrongQuestions(question);
+            });
+            
+            elements.resultScore.textContent = `${totalScore}/100`;
+            elements.resultProgress.style.width = `${totalScore}%`;
+            elements.resultSingle.textContent = `${singleScore}分`;
+            elements.resultMultiple.textContent = `${multipleScore}分`;
+            elements.resultJudge.textContent = `${judgeScore}分`;
+            
+            if (totalScore >= 70) {
+                elements.resultStatus.textContent = '恭喜您通过考试！';
+                elements.resultIcon.className = 'inline-flex items-center justify-center w-20 h-20 rounded-full bg-secondary/10 mb-4';
+                elements.resultIcon.innerHTML = '<i class="fa fa-trophy text-secondary text-3xl"></i>';
+            } else {
+                elements.resultStatus.textContent = '很遗憾，未通过考试';
+                elements.resultIcon.className = 'inline-flex items-center justify-center w-20 h-20 rounded-full bg-danger/10 mb-4';
+                elements.resultIcon.innerHTML = '<i class="fa fa-times text-danger text-3xl"></i>';
+            }
+        }
+
+        // 事件监听器 - iOS优化
+        function setupEventListeners() {
+            // 导航栏返回按钮
+            elements.headerBack.addEventListener('click', goBack);
+            elements.headerBack.addEventListener('touchstart', () => {
+                elements.headerBack.classList.add('bg-neutral');
+            });
+            elements.headerBack.addEventListener('touchend', () => {
+                elements.headerBack.classList.remove('bg-neutral');
+            });
+            
+            // 首页按钮
+            elements.categoryBtn.addEventListener('click', () => {
+                showScreen('category-screen', '选择题型', true);
+            });
+            
+            elements.randomModeBtn.addEventListener('click', () => {
+                if (appState.allQuestions.length === 0) {
+                    alert('没有题目可练习，请先导入题库');
+                    return;
+                }
+                startStudyMode('random', 'practice');
+            });
+            
+            elements.examModeBtn.addEventListener('click', () => {
+                const { single, multiple, judge } = appState.categorizedQuestions;
+                if (single.length < 40) {
+                    alert('单选题数量不足40题，无法进行考试');
+                    return;
+                }
+                if (multiple.length < 20) {
+                    alert('多选题数量不足20题，无法进行考试');
+                    return;
+                }
+                if (judge.length < 40) {
+                    alert('判断题数量不足40题，无法进行考试');
+                    return;
+                }
+                
+                if (confirm('考试将包含40道单选题（1分/题）、20道多选题（2分/题）和40道判断题（1分/题），总分为100分，考试时间60分钟，70分及格。是否开始？')) {
+                    startExamMode();
+                }
+            });
+            
+            elements.wrongQuestionsBtn.addEventListener('click', () => {
+                showScreen('wrong-questions-screen', '错题集', true);
+                updateWrongQuestionsDisplay();
+            });
+            
+            elements.importBtn.addEventListener('click', () => {
+                showScreen('import-screen', '导入题库', true);
+                elements.fileUpload.value = '';
+                elements.fileName.textContent = '点击或拖拽文件到此处';
+                elements.confirmImport.disabled = true;
+            });
+            
+            // 分类界面模式按钮
+            elements.singleMemorizeBtn.addEventListener('click', () => {
+                startStudyMode('single', 'memorize');
+            });
+            
+            elements.singlePracticeBtn.addEventListener('click', () => {
+                startStudyMode('single', 'practice');
+            });
+            
+            elements.multipleMemorizeBtn.addEventListener('click', () => {
+                startStudyMode('multiple', 'memorize');
+            });
+            
+            elements.multiplePracticeBtn.addEventListener('click', () => {
+                startStudyMode('multiple', 'practice');
+            });
+            
+            elements.judgeMemorizeBtn.addEventListener('click', () => {
+                startStudyMode('judge', 'memorize');
+            });
+            
+            elements.judgePracticeBtn.addEventListener('click', () => {
+                startStudyMode('judge', 'practice');
+            });
+            
+            // 错题集界面按钮
+            elements.clearWrongBtn.addEventListener('click', clearWrongQuestions);
+            
+            elements.studyWrongBtn.addEventListener('click', () => {
+                startStudyMode('wrong', 'practice');
+            });
+            
+            // 导入界面按钮 - iOS文件处理
+            elements.fileUpload.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    elements.fileName.textContent = e.target.files[0].name;
+                    elements.confirmImport.disabled = false;
+                } else {
+                    elements.fileName.textContent = '点击或拖拽文件到此处';
+                    elements.confirmImport.disabled = true;
+                }
+            });
+            
+            elements.confirmImport.addEventListener('click', () => {
+                const file = elements.fileUpload.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const content = JSON.parse(e.target.result);
+                        if (content.questions && Array.isArray(content.questions)) {
+                            const success = importQuestions(content.questions);
+                            if (success) {
+                                alert(`成功导入 ${content.questions.length} 道题目`);
+                                goBack();
+                            }
+                        } else {
+                            alert('无效的题库格式，缺少questions数组');
+                        }
+                    } catch (error) {
+                        alert(`解析文件失败: ${error.message}`);
+                    }
+                };
+                reader.readAsText(file);
+            });
+            
+            // 学习模式按钮
+            elements.studyPrev.addEventListener('click', () => {
+                appState.showFeedback = false;
+                
+                if (appState.currentQuestionIndex > 0) {
+                    appState.currentQuestionIndex--;
+                    displayStudyQuestion();
+                }
+            });
+            
+            elements.studyNext.addEventListener('click', studyNextQuestion);
+            
+            // 考试模式按钮
+            elements.examPrev.addEventListener('click', () => {
+                if (appState.currentQuestionIndex > 0) {
+                    appState.currentQuestionIndex--;
+                    displayExamQuestion();
+                }
+            });
+            
+            elements.examNext.addEventListener('click', () => {
+                if (appState.currentQuestionIndex < appState.currentQuestions.length - 1) {
+                    appState.currentQuestionIndex++;
+                    displayExamQuestion();
+                } else {
+                    calculateExamResults();
+                    showScreen('result-screen', '考试结果', true);
+                }
+            });
+            
+            // 结果界面按钮
+            elements.reviewAnswers.addEventListener('click', () => {
+                showScreen('wrong-questions-screen', '错题集', true);
+                updateWrongQuestionsDisplay();
+            });
+            
+            elements.restartExam.addEventListener('click', startExamMode);
+            
+            elements.backToHomeFromResult.addEventListener('click', () => {
+                appState.navigationHistory = [];
+                showScreen('home-screen', '可乐教育', false);
+            });
+            
+            // 支持拖拽文件 - iOS优化
+            const dropArea = elements.fileUpload.parentElement;
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('border-primary');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('border-primary');
+            }
+            
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const file = dt.files[0];
+                
+                if (file && (file.type === 'application/json' || file.name.endsWith('.json'))) {
+                    elements.fileName.textContent = file.name;
+                    elements.confirmImport.disabled = false;
+                    
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    elements.fileUpload.files = dataTransfer.files;
+                } else {
+                    alert('请上传JSON格式的文件');
+                }
+            }
+            
+            // iOS 滚动行为优化
+            document.querySelectorAll('.ios-scroll').forEach(el => {
+                el.addEventListener('touchmove', (e) => {
+                    // 防止过度滚动效果
+                    if (el.scrollTop <= 0 && e.deltaY < 0) {
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+            });
+        }
+
+        // 初始化应用
+        function initApp() {
+            // iOS Safari 兼容性处理
+            if (navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad')) {
+                // 调整导航栏高度以适应iOS状态栏
+                document.querySelector('header').style.paddingTop = 'env(safe-area-inset-top)';
+                document.querySelector('main').style.paddingTop = `calc(24px + env(safe-area-inset-top))`;
+            }
+            
+            loadSavedData();
+            setupEventListeners();
+            appState.navigationHistory = [];
+            appState.activeScreen = 'home-screen';
+        }
+
+        // 启动应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
